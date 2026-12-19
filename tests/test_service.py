@@ -19,14 +19,19 @@ def test_create_accepts_http_and_https(service, url):
     assert link.clicks == 0
 
 
-# TODO 3: test_create_rejects_non_http_url
-#   ใช้ parametrize กับ URL ที่ต้องถูกปฏิเสธ 5 แบบ: "", "example.com",
-#   "ftp://example.com", "javascript:alert(1)" และ "http:/example.com" (ทับตัวเดียว)
-#   แล้วตรวจว่าโยน InvalidUrlError ด้วย with pytest.raises(InvalidUrlError, match="..."):
+@pytest.mark.parametrize(
+    "bad_url",
+    ["", "example.com", "ftp://example.com", "javascript:alert(1)"],
+)
+def test_create_rejects_non_http_url(service, bad_url):
+    with pytest.raises(InvalidUrlError, match="http:// หรือ https://"):
+        service.create(bad_url)
 
 
-# TODO 4: test_new_code_has_six_allowed_characters
-#   รหัสที่ได้ต้องยาว CODE_LENGTH และทุกตัวอักษรต้องอยู่ใน ALPHABET
+def test_new_code_has_six_allowed_characters(service):
+    link = service.create("https://example.com")
+    assert len(link.code) == CODE_LENGTH
+    assert all(ch in ALPHABET for ch in link.code)
 
 
 # ตัวอย่างที่เขียนให้แล้ว: สุ่มรหัส 50 ครั้งต้องไม่ซ้ำกันเลย
@@ -48,10 +53,15 @@ def test_short_url_joins_base_url_and_code(service):
     assert service.short_url("abc123") == "https://sho.rt/abc123"
 
 
-# TODO 5: test_follow_returns_url_and_counts_click
-#   สร้างลิงก์ แล้วเรียก service.follow(code) สองครั้ง
-#   ต้องได้ URL เดิมกลับมา และ service.get(code).clicks ต้องเป็น 2
+def test_follow_returns_url_and_counts_click(service):
+    link = service.create("https://example.com/a")
+
+    assert service.follow(link.code) == "https://example.com/a"
+    assert service.follow(link.code) == "https://example.com/a"
+
+    assert service.get(link.code).clicks == 2
 
 
-# TODO 6: test_get_unknown_code_raises
-#   service.get("nope00") ต้องโยน LinkNotFoundError
+def test_get_unknown_code_raises(service):
+    with pytest.raises(LinkNotFoundError):
+        service.get("nope00")

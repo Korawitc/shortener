@@ -17,12 +17,18 @@ def test_add_then_get_returns_same_link(repo):
     assert repo.get("abc123") == make_link()
 
 
-# TODO 7: test_get_unknown_code_returns_none
-#   repo.get ของรหัสที่ไม่มีต้องคืน None
+def test_get_unknown_code_returns_none(repo):
+    assert repo.get("nope00") is None
 
 
-# TODO 8: test_increment_clicks
-#   add ลิงก์ แล้ว increment_clicks สองครั้ง จำนวนคลิกต้องเป็น 2
+def test_increment_clicks(repo):
+    link = make_link()
+    repo.add(link)
+
+    repo.increment_clicks(link.code)
+    repo.increment_clicks(link.code)
+
+    assert repo.get(link.code).clicks == 2
 
 
 # ตัวอย่างที่เขียนให้แล้ว: รหัสซ้ำต้องถูกฐานข้อมูลปฏิเสธ (code เป็น PRIMARY KEY)
@@ -43,6 +49,8 @@ def test_ping_ok(repo):
     repo.ping()  # ไม่โยน exception ถือว่าผ่าน
 
 
-# TODO 9: test_ping_fails_when_database_is_broken
-#   เปลี่ยน repo.path ให้ชี้ไปที่ "โฟลเดอร์" str(tmp_path) แทนไฟล์
-#   แล้วตรวจว่า repo.ping() โยน sqlite3.Error
+def test_ping_fails_when_database_is_broken(repo, tmp_path):
+    repo.path = str(tmp_path)  # ชี้ไปที่โฟลเดอร์แทนไฟล์ SQLite
+
+    with pytest.raises(sqlite3.Error):
+        repo.ping()
