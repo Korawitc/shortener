@@ -11,7 +11,6 @@ def make_link(code="abc123", url="https://example.com"):
     return Link(code=code, url=url, clicks=0, created_at="2026-09-28T00:00:00+00:00")
 
 
-# ตัวอย่างที่เขียนให้แล้ว: fixture repo ได้ไฟล์ฐานข้อมูลเปล่าใหม่ทุก test
 def test_add_then_get_returns_same_link(repo):
     repo.add(make_link())
     assert repo.get("abc123") == make_link()
@@ -22,16 +21,12 @@ def test_get_unknown_code_returns_none(repo):
 
 
 def test_increment_clicks(repo):
-    link = make_link()
-    repo.add(link)
-
-    repo.increment_clicks(link.code)
-    repo.increment_clicks(link.code)
-
-    assert repo.get(link.code).clicks == 2
+    repo.add(make_link())
+    repo.increment_clicks("abc123")
+    repo.increment_clicks("abc123")
+    assert repo.get("abc123").clicks == 2
 
 
-# ตัวอย่างที่เขียนให้แล้ว: รหัสซ้ำต้องถูกฐานข้อมูลปฏิเสธ (code เป็น PRIMARY KEY)
 def test_duplicate_code_is_rejected(repo):
     repo.add(make_link())
     with pytest.raises(sqlite3.IntegrityError):
@@ -50,7 +45,6 @@ def test_ping_ok(repo):
 
 
 def test_ping_fails_when_database_is_broken(repo, tmp_path):
-    repo.path = str(tmp_path)  # ชี้ไปที่โฟลเดอร์แทนไฟล์ SQLite
-
+    repo.path = str(tmp_path)  # ชี้ไปที่โฟลเดอร์แทนไฟล์ ทำให้เปิดฐานข้อมูลไม่ได้
     with pytest.raises(sqlite3.Error):
         repo.ping()
